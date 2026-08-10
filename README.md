@@ -37,42 +37,56 @@ POST /api/orders
 
 ## Prerequisites
 
-- JDK 17+
-- Maven 3.9+
-- Docker & Docker Compose
+- JDK 17+ (`java -version`)
+- Docker Desktop (or Docker Engine + Compose)
+- Maven is optional — use the included `./mvnw` wrapper
 
-## Local infrastructure
-
-Start Kafka, ZooKeeper, and Kafka UI:
+## Run locally (quick start)
 
 ```bash
+# 1. Clone and checkout the branch
+git clone https://github.com/starlord2i/basic-.git
+cd basic-
+git checkout cursor/spring-boot-order-processing-5867
+
+# 2. Start Kafka + ZooKeeper + Kafka UI
 docker compose up -d
+
+# Wait until Kafka is healthy (about 30–60s), then:
+docker compose ps
+
+# 3. Start the Spring Boot app (downloads Maven automatically on first run)
+./mvnw spring-boot:run
+```
+
+On Windows (PowerShell / CMD):
+
+```bat
+mvnw.cmd spring-boot:run
+```
+
+Optional: disable simulated downstream failures for a clean happy-path:
+
+```bash
+# macOS / Linux
+DOWNSTREAM_FAILURE_RATE=0 ./mvnw spring-boot:run
+
+# Windows PowerShell
+$env:DOWNSTREAM_FAILURE_RATE=0; .\mvnw.cmd spring-boot:run
 ```
 
 | Service   | URL / Port              |
 |-----------|-------------------------|
+| App API   | http://localhost:8080   |
+| Health    | http://localhost:8080/actuator/health |
 | Kafka     | `localhost:9092`        |
 | ZooKeeper | `localhost:2181`        |
 | Kafka UI  | http://localhost:8090   |
 
-Stop and remove containers:
+Stop infrastructure:
 
 ```bash
 docker compose down -v
-```
-
-## Run the application
-
-```bash
-./mvnw spring-boot:run
-# or
-mvn spring-boot:run
-```
-
-Optional: lower the simulated downstream failure rate (default `0.3`):
-
-```bash
-DOWNSTREAM_FAILURE_RATE=0 mvn spring-boot:run
 ```
 
 ## API
