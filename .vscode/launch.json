@@ -1,0 +1,46 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Debug Order Service",
+      "request": "launch",
+      "mainClass": "com.example.orderservice.OrderServiceApplication",
+      "projectName": "order-service",
+      "env": {
+        "PAYMENT_INVENTORY_BASE_URL": "http://localhost:8082",
+        "KAFKA_BOOTSTRAP_SERVERS": "localhost:9092"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "Debug Payment Inventory Service",
+      "request": "launch",
+      "mainClass": "com.example.paymentinventory.PaymentInventoryApplication",
+      "projectName": "payment-inventory-service",
+      "env": {
+        "DOWNSTREAM_FAILURE_RATE": "0"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "Debug Order Processor Service",
+      "request": "launch",
+      "mainClass": "com.example.orderprocessor.OrderProcessorApplication",
+      "projectName": "order-processor-service",
+      "env": {
+        "KAFKA_BOOTSTRAP_SERVERS": "localhost:9092"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "Attach to Remote Debug (localhost:5005)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005
+    }
+  ]
+}

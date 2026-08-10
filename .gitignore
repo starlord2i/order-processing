@@ -38,3 +38,11 @@ Thumbs.db
 ### Env ###
 .env
 .env.local
+
+### Local native Kafka install / data ###
+.kafka/
+
+### Local downloaded tools (Kafdrop JAR, etc.) ###
+.tools/
+
+.run-logs/
