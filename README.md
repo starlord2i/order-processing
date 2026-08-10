@@ -41,6 +41,26 @@ POST /api/orders
 - Maven is optional — use the included `./mvnw` wrapper
 - Docker Desktop is **optional** (only needed for Kafka UI). If Docker fails with “virtualisation support wasn’t detected”, use the **no-Docker** path below.
 
+## Kafka Web UI without Docker (Kafdrop)
+
+If Docker Desktop cannot start (missing virtualization), use **Kafdrop** instead of Provectus Kafka UI.
+
+1. Start the app with embedded Kafka (or native Kafka)
+2. In another terminal:
+
+```bash
+./scripts/start-kafdrop.sh
+```
+
+Then open http://localhost:8090
+
+Windows:
+
+```powershell
+# After downloading kafdrop jar into .tools\ (script is bash-oriented on Windows use WSL, or):
+java --add-opens=java.base/sun.nio.ch=ALL-UNNAMED -jar .tools\kafdrop-4.2.0.jar --server.port=8090 --kafka.brokerConnect=localhost:9092
+```
+
 ## Run locally without Docker (recommended if virtualization is blocked)
 
 Kafka UI (`:8090`) needs Docker. Without Docker you can still run the full API + Kafka pipeline.

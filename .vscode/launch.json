@@ -1,0 +1,37 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Debug Order Processing (Embedded Kafka)",
+      "request": "launch",
+      "mainClass": "com.example.orderprocessing.OrderProcessingApplication",
+      "projectName": "order-processing",
+      "args": "",
+      "env": {
+        "DOWNSTREAM_FAILURE_RATE": "0"
+      },
+      "vmArgs": "-Dspring.profiles.active=embedded",
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "Debug Order Processing (External Kafka :9092)",
+      "request": "launch",
+      "mainClass": "com.example.orderprocessing.OrderProcessingApplication",
+      "projectName": "order-processing",
+      "env": {
+        "DOWNSTREAM_FAILURE_RATE": "0",
+        "KAFKA_BOOTSTRAP_SERVERS": "localhost:9092"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "Attach to Remote Debug (localhost:5005)",
+      "request": "attach",
+      "hostName": "localhost",
+      "port": 5005
+    }
+  ]
+}
