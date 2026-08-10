@@ -1,0 +1,16 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.jdt.ls.java.home": "/usr/lib/jvm/java-21-openjdk-amd64",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-21",
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64",
+      "default": true
+    },
+    {
+      "name": "JavaSE-17",
+      "path": "/usr/lib/jvm/java-21-openjdk-amd64"
+    }
+  ],
+  "java.debug.settings.onBuildFailureProceed": true
+}
