@@ -161,5 +161,5 @@ Consumer error handling uses `DefaultErrorHandler` + `DeadLetterPublishingRecove
 ## Build & test
 
 ```bash
-mvn clean verify
+./mvnw clean verify
 ```
