@@ -1,0 +1,110 @@
+spring:
+  application:
+    name: order-processing
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        spring.json.add.type.headers: false
+        enable.idempotence: true
+    consumer:
+      group-id: order-processing-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.example.orderprocessing.*
+        spring.json.value.default.type: com.example.orderprocessing.domain.event.OrderEvent
+        spring.json.use.type.headers: false
+    listener:
+      ack-mode: record
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,retries,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+  health:
+    circuitbreakers:
+      enabled: true
+
+# ---------------------------------------------------------------------------
+# Resilience4j – Circuit Breaker & Retry for downstream payment/inventory
+# ---------------------------------------------------------------------------
+resilience4j:
+  # CircuitBreaker outer (higher order) so Retry runs first; fallback only after retries exhaust.
+  circuitbreaker:
+    circuitBreakerAspectOrder: 2
+    configs:
+      default:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+        slowCallRateThreshold: 80
+        slowCallDurationThreshold: 2s
+        recordExceptions:
+          - com.example.orderprocessing.client.DownstreamServiceException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+    instances:
+      paymentInventoryService:
+        baseConfig: default
+        registerHealthIndicator: true
+
+  retry:
+    retryAspectOrder: 1
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - com.example.orderprocessing.client.DownstreamServiceException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+        ignoreExceptions:
+          - com.example.orderprocessing.api.exception.InvalidOrderException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+    instances:
+      paymentInventoryService:
+        baseConfig: default
+
+  timelimiter:
+    instances:
+      paymentInventoryService:
+        timeoutDuration: 3s
+
+# Application-specific Kafka topics
+app:
+  kafka:
+    topics:
+      order-events: order-events
+      order-events-dlq: order-events.DLQ
+  client:
+    # Simulate intermittent downstream failures (0.0–1.0). Set to 0 for always-success.
+    failure-rate: ${DOWNSTREAM_FAILURE_RATE:0.3}
+
+logging:
+  level:
+    root: INFO
+    com.example.orderprocessing: DEBUG
+    org.springframework.kafka: INFO
+    io.github.resilience4j: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{orderId}] %logger{36} - %msg%n"
