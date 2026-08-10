@@ -119,8 +119,8 @@ Stop native Kafka:
 > `localhost` only works on **your own computer**.
 
 ```bash
-git clone https://github.com/starlord2i/basic-.git
-cd basic-
+git clone https://github.com/starlord2i/order-processing.git
+cd order-processing
 git checkout cursor/spring-boot-order-processing-5867
 
 ./scripts/start-infra.sh          # Windows: scripts\start-infra.cmd
