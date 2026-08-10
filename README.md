@@ -38,30 +38,39 @@ POST /api/orders
 ## Prerequisites
 
 - JDK 17+ (`java -version`)
-- Docker Desktop (or Docker Engine + Compose)
+- Docker Desktop (or Docker Engine + Compose) — **required for Kafka + Kafka UI**
 - Maven is optional — use the included `./mvnw` wrapper
 
 ## Run locally (quick start)
 
+> **Important:** `localhost:8090` / `localhost:8080` only work on **your own computer**.
+> They are not available from the cloud agent session. Start Docker + the app locally as shown below.
+
 ```bash
-# 1. Clone and checkout the branch
+# 1. Clone and checkout the branch (on your laptop)
 git clone https://github.com/starlord2i/basic-.git
 cd basic-
 git checkout cursor/spring-boot-order-processing-5867
 
-# 2. Start Kafka + ZooKeeper + Kafka UI
-docker compose up -d
+# 2. Start Docker Desktop, then start Kafka + Kafka UI
+./scripts/start-infra.sh          # Windows: scripts\start-infra.cmd
+# or: docker compose up -d
 
-# Wait until Kafka is healthy (about 30–60s), then:
+# Wait until both containers are healthy (~30s), then check:
 docker compose ps
+# You should see order-kafka and order-kafka-ui as "running" / "healthy"
 
-# 3. Start the Spring Boot app (downloads Maven automatically on first run)
+# 3. Open Kafka UI in your browser
+#    http://localhost:8090
+
+# 4. Start the Spring Boot app
 ./mvnw spring-boot:run
 ```
 
 On Windows (PowerShell / CMD):
 
 ```bat
+docker compose up -d
 mvnw.cmd spring-boot:run
 ```
 
@@ -80,8 +89,30 @@ $env:DOWNSTREAM_FAILURE_RATE=0; .\mvnw.cmd spring-boot:run
 | App API   | http://localhost:8080   |
 | Health    | http://localhost:8080/actuator/health |
 | Kafka     | `localhost:9092`        |
-| ZooKeeper | `localhost:2181`        |
 | Kafka UI  | http://localhost:8090   |
+
+### If Kafka UI (port 8090) is not running
+
+1. Confirm Docker Desktop is running (whale icon / `docker info` works).
+2. From the project root, start (or recreate) the stack:
+
+```bash
+docker compose down
+docker compose up -d
+docker compose ps
+docker compose logs kafka-ui
+```
+
+3. If port 8090 is already taken:
+
+```bash
+# macOS / Linux
+lsof -i :8090
+# Windows
+netstat -ano | findstr 8090
+```
+
+4. Open http://localhost:8090 only after `order-kafka-ui` shows as running.
 
 Stop infrastructure:
 
