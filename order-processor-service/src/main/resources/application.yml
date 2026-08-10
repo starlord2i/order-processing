@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: order-processor-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: order-processor-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.example.orderprocessing.*
+        spring.json.value.default.type: com.example.orderprocessing.common.event.OrderEvent
+        spring.json.use.type.headers: false
+    listener:
+      ack-mode: record
+
+server:
+  port: ${SERVER_PORT:8081}
+
+app:
+  kafka:
+    topics:
+      order-events: order-events
+      order-events-dlq: order-events.DLQ
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    root: INFO
+    com.example.orderprocessor: DEBUG
+    org.springframework.kafka: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{orderId}] %logger{36} - %msg%n"

@@ -44,3 +44,5 @@ Thumbs.db
 
 ### Local downloaded tools (Kafdrop JAR, etc.) ###
 .tools/
+
+.run-logs/

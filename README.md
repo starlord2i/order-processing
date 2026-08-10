@@ -1,158 +1,72 @@
-# Order Processing Service
+# Order Processing Microservices
 
-Production-oriented Spring Boot 3.x backend for resilient order intake, built with Java 17, Resilience4j, and Apache Kafka.
+Java 17 / Spring Boot 3.3 microservices for resilient order intake with Resilience4j and Apache Kafka.
 
 ## Architecture
 
 ```
-POST /api/orders
-        │
-        ▼
-  OrderController ──► OrderService
-                          │
-                          ├─► PaymentInventoryClient (Retry + CircuitBreaker + Fallback)
-                          │
-                          └─► OrderEventPublisher ──► topic: order-events
-                                                            │
-                                                            ▼
-                                                    OrderEventListener
-                                                            │
-                                              (on failure after retries)
-                                                            ▼
-                                                    topic: order-events.DLQ
+                 POST /api/orders
+                        │
+                        ▼
+               ┌─────────────────┐     HTTP /api/v1/authorize     ┌──────────────────────────┐
+               │  order-service  │ ─────────────────────────────► │ payment-inventory-service│
+               │     :8080       │ ◄── Resilience4j Retry+CB ─── │         :8082            │
+               └────────┬────────┘                                └──────────────────────────┘
+                        │ publish ORDER_CREATED
+                        ▼
+                 topic: order-events
+                        │
+                        ▼
+               ┌────────────────────────┐
+               │ order-processor-service│
+               │         :8081          │
+               └────────────┬───────────┘
+                            │ on hard failure
+                            ▼
+                   topic: order-events.DLQ
 ```
 
-### Packages
-
-| Package | Responsibility |
-|---------|----------------|
-| `api` | REST controller, DTOs, `@ControllerAdvice` exception handling |
-| `domain` | Order model, status enum, Kafka event payload |
-| `service` | Order intake orchestration |
-| `client` | Mock payment/inventory client with Resilience4j |
-| `kafka.config` | Topic provisioning, DLQ error handler |
-| `kafka.producer` | Order event publisher |
-| `kafka.consumer` | Order event listener |
-| `config` | Typed application properties |
+| Module | Port | Role |
+|--------|------|------|
+| `common` | — | Shared `OrderEvent`, authorize DTOs, `OrderStatus` |
+| `order-service` | 8080 | REST intake, resilient HTTP client, Kafka publisher |
+| `payment-inventory-service` | 8082 | Payment auth + inventory reservation API |
+| `order-processor-service` | 8081 | Kafka consumer + DLQ |
 
 ## Prerequisites
 
-- JDK 17+ (`java -version`)
-- Maven is optional — use the included `./mvnw` wrapper
-- Docker Desktop is **optional** (only needed for Kafka UI). If Docker fails with “virtualisation support wasn’t detected”, use the **no-Docker** path below.
+- JDK 17+
+- Docker Desktop (for Kafka + optional full stack) **or** native Kafka / Kafdrop JAR
+- Maven wrapper included (`./mvnw`)
 
-## Kafka Web UI without Docker (Kafdrop)
+## Quick start (local JVM)
 
-If Docker Desktop cannot start (missing virtualization), use **Kafdrop** instead of Provectus Kafka UI.
-
-1. Start the app with embedded Kafka (or native Kafka)
-2. In another terminal:
+### 1. Start Kafka
 
 ```bash
-./scripts/start-kafdrop.sh
-```
+# Docker (if virtualization works)
+docker compose up -d kafka kafka-ui
 
-Then open http://localhost:8090
-
-Windows:
-
-```powershell
-# After downloading kafdrop jar into .tools\ (script is bash-oriented on Windows use WSL, or):
-java --add-opens=java.base/sun.nio.ch=ALL-UNNAMED -jar .tools\kafdrop-4.2.0.jar --server.port=8090 --kafka.brokerConnect=localhost:9092
-```
-
-## Run locally without Docker (recommended if virtualization is blocked)
-
-Kafka UI (`:8090`) needs Docker. Without Docker you can still run the full API + Kafka pipeline.
-
-### Option A — Embedded Kafka (easiest: JDK only)
-
-```bash
-git pull
-./mvnw spring-boot:run -Dspring-boot.run.profiles=embedded
-```
-
-Windows:
-
-```bat
-mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=embedded
-```
-
-Then open http://localhost:8080 and post orders to `/api/orders`.
-
-### Option B — Native Kafka broker (real Kafka, still no Docker)
-
-macOS / Linux:
-
-```bash
+# OR native Kafka (no Docker)
 ./scripts/start-kafka-native.sh
-./mvnw spring-boot:run
 ```
 
-Windows (PowerShell):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\start-kafka-native.ps1
-.\mvnw.cmd spring-boot:run
-```
-
-Watch topics from the terminal (Kafka UI alternative):
+### 2. Start all microservices
 
 ```bash
-# after native Kafka start, the script prints the exact consumer command
-# example:
-.kafka/kafka_2.13-3.7.2/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic order-events --from-beginning
+./scripts/start-microservices.sh
+# stop: ./scripts/stop-microservices.sh
 ```
 
-Stop native Kafka:
+Or separately:
 
 ```bash
-./scripts/stop-kafka-native.sh
-# Windows: powershell -File .\scripts\stop-kafka-native.ps1
+./mvnw -pl payment-inventory-service spring-boot:run
+./mvnw -pl order-processor-service spring-boot:run
+./mvnw -pl order-service spring-boot:run
 ```
 
-## Run locally with Docker (Kafka UI available)
-
-> Requires Docker Desktop with virtualization enabled (Hyper-V / WSL2 / VT-x / AMD-V).
-> If Docker Desktop says virtualization wasn’t detected, use the no-Docker options above.
-> `localhost` only works on **your own computer**.
-
-```bash
-git clone https://github.com/starlord2i/order-processing.git
-cd order-processing
-git checkout cursor/spring-boot-order-processing-5867
-
-./scripts/start-infra.sh          # Windows: scripts\start-infra.cmd
-./mvnw spring-boot:run
-```
-
-| Service   | URL / Port              |
-|-----------|-------------------------|
-| App API   | http://localhost:8080   |
-| Health    | http://localhost:8080/actuator/health |
-| Kafka     | `localhost:9092`        |
-| Kafka UI  | http://localhost:8090 (Docker only) |
-
-Optional: disable simulated downstream failures for a clean happy-path:
-
-```bash
-# macOS / Linux
-DOWNSTREAM_FAILURE_RATE=0 ./mvnw spring-boot:run
-
-# Windows PowerShell
-$env:DOWNSTREAM_FAILURE_RATE=0; .\mvnw.cmd spring-boot:run
-```
-
-Stop Docker infrastructure:
-
-```bash
-docker compose down -v
-```
-
-## API
-
-### Create order
+### 3. Place an order
 
 ```bash
 curl -s -X POST http://localhost:8080/api/orders \
@@ -165,62 +79,36 @@ curl -s -X POST http://localhost:8080/api/orders \
   }'
 ```
 
-Successful response (`202 Accepted`):
+| URL | Service |
+|-----|---------|
+| http://localhost:8080 | order-service |
+| http://localhost:8081 | order-processor-service |
+| http://localhost:8082 | payment-inventory-service |
+| http://localhost:8090 | Kafka UI (Docker) |
 
-```json
-{
-  "orderId": "ORD-1001",
-  "customerId": "CUST-42",
-  "item": "wireless-headphones",
-  "amount": 129.99,
-  "status": "INVENTORY_RESERVED",
-  "createdAt": "2026-08-10T15:00:00Z",
-  "message": "Order accepted and queued for asynchronous processing"
-}
-```
+Force DLQ: set `"item": "FORCE_DLQ"`.
 
-When the circuit breaker / retries fall back, status is `PAYMENT_FALLBACK` and the message indicates degraded (manual-review) mode.
-
-### Force a DLQ message
-
-Publish an order with item `FORCE_DLQ`. The listener throws after consumption retries and the record is routed to `order-events.DLQ` (visible in Kafka UI).
+## Full Docker Compose stack
 
 ```bash
-curl -s -X POST http://localhost:8080/api/orders \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "orderId": "ORD-DLQ-1",
-    "customerId": "CUST-99",
-    "item": "FORCE_DLQ",
-    "amount": 9.99
-  }'
+docker compose up -d --build
 ```
-
-## Resilience4j
-
-Configured instance: `paymentInventoryService`
-
-- **Retry**: 3 attempts, exponential backoff starting at 500 ms
-- **Circuit Breaker**: 50% failure threshold over a 10-call sliding window; 10 s open state
-- **Fallback**: returns a degraded `PaymentInventoryResult` so the order is still accepted and published
-
-Actuator endpoints (circuit breakers, retries, health):
-
-- http://localhost:8080/actuator/health
-- http://localhost:8080/actuator/circuitbreakers
-- http://localhost:8080/actuator/retries
-
-## Kafka topics
-
-| Topic              | Purpose                                      |
-|--------------------|----------------------------------------------|
-| `order-events`     | Primary order lifecycle events               |
-| `order-events.DLQ` | Dead-letter queue for failed consumption     |
-
-Consumer error handling uses `DefaultErrorHandler` + `DeadLetterPublishingRecoverer` (2 retries, 1 s backoff, then DLQ).
 
 ## Build & test
 
 ```bash
 ./mvnw clean verify
 ```
+
+## Resilience
+
+`order-service` calls `payment-inventory-service` via `RestClient` with:
+
+- **Retry** (3 attempts, exponential backoff)
+- **Circuit Breaker** (fallback → accept order in degraded `PAYMENT_FALLBACK` mode)
+
+Actuator: http://localhost:8080/actuator/circuitbreakers
+
+## Debug
+
+See `docs/DEBUG.md`. In VS Code/Cursor use **Debug Order Service** from `.vscode/launch.json`.

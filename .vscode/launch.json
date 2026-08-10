@@ -3,25 +3,34 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Debug Order Processing (Embedded Kafka)",
+      "name": "Debug Order Service",
       "request": "launch",
-      "mainClass": "com.example.orderprocessing.OrderProcessingApplication",
-      "projectName": "order-processing",
-      "args": "",
+      "mainClass": "com.example.orderservice.OrderServiceApplication",
+      "projectName": "order-service",
       "env": {
-        "DOWNSTREAM_FAILURE_RATE": "0"
+        "PAYMENT_INVENTORY_BASE_URL": "http://localhost:8082",
+        "KAFKA_BOOTSTRAP_SERVERS": "localhost:9092"
       },
-      "vmArgs": "-Dspring.profiles.active=embedded",
       "console": "internalConsole"
     },
     {
       "type": "java",
-      "name": "Debug Order Processing (External Kafka :9092)",
+      "name": "Debug Payment Inventory Service",
       "request": "launch",
-      "mainClass": "com.example.orderprocessing.OrderProcessingApplication",
-      "projectName": "order-processing",
+      "mainClass": "com.example.paymentinventory.PaymentInventoryApplication",
+      "projectName": "payment-inventory-service",
       "env": {
-        "DOWNSTREAM_FAILURE_RATE": "0",
+        "DOWNSTREAM_FAILURE_RATE": "0"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "Debug Order Processor Service",
+      "request": "launch",
+      "mainClass": "com.example.orderprocessor.OrderProcessorApplication",
+      "projectName": "order-processor-service",
+      "env": {
         "KAFKA_BOOTSTRAP_SERVERS": "localhost:9092"
       },
       "console": "internalConsole"

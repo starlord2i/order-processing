@@ -1,9 +1,0 @@
-# Used with: --spring.profiles.active=embedded
-# Boots an in-process Kafka broker so Docker / virtualization is not required.
-spring:
-  kafka:
-    bootstrap-servers: localhost:9092
-
-logging:
-  level:
-    org.springframework.kafka.test: INFO
