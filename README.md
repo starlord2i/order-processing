@@ -38,41 +38,81 @@ POST /api/orders
 ## Prerequisites
 
 - JDK 17+ (`java -version`)
-- Docker Desktop (or Docker Engine + Compose) — **required for Kafka + Kafka UI**
 - Maven is optional — use the included `./mvnw` wrapper
+- Docker Desktop is **optional** (only needed for Kafka UI). If Docker fails with “virtualisation support wasn’t detected”, use the **no-Docker** path below.
 
-## Run locally (quick start)
+## Run locally without Docker (recommended if virtualization is blocked)
 
-> **Important:** `localhost:8090` / `localhost:8080` only work on **your own computer**.
-> They are not available from the cloud agent session. Start Docker + the app locally as shown below.
+Kafka UI (`:8090`) needs Docker. Without Docker you can still run the full API + Kafka pipeline.
+
+### Option A — Embedded Kafka (easiest: JDK only)
 
 ```bash
-# 1. Clone and checkout the branch (on your laptop)
+git pull
+./mvnw spring-boot:run -Dspring-boot.run.profiles=embedded
+```
+
+Windows:
+
+```bat
+mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=embedded
+```
+
+Then open http://localhost:8080 and post orders to `/api/orders`.
+
+### Option B — Native Kafka broker (real Kafka, still no Docker)
+
+macOS / Linux:
+
+```bash
+./scripts/start-kafka-native.sh
+./mvnw spring-boot:run
+```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-kafka-native.ps1
+.\mvnw.cmd spring-boot:run
+```
+
+Watch topics from the terminal (Kafka UI alternative):
+
+```bash
+# after native Kafka start, the script prints the exact consumer command
+# example:
+.kafka/kafka_2.13-3.7.2/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic order-events --from-beginning
+```
+
+Stop native Kafka:
+
+```bash
+./scripts/stop-kafka-native.sh
+# Windows: powershell -File .\scripts\stop-kafka-native.ps1
+```
+
+## Run locally with Docker (Kafka UI available)
+
+> Requires Docker Desktop with virtualization enabled (Hyper-V / WSL2 / VT-x / AMD-V).
+> If Docker Desktop says virtualization wasn’t detected, use the no-Docker options above.
+> `localhost` only works on **your own computer**.
+
+```bash
 git clone https://github.com/starlord2i/basic-.git
 cd basic-
 git checkout cursor/spring-boot-order-processing-5867
 
-# 2. Start Docker Desktop, then start Kafka + Kafka UI
 ./scripts/start-infra.sh          # Windows: scripts\start-infra.cmd
-# or: docker compose up -d
-
-# Wait until both containers are healthy (~30s), then check:
-docker compose ps
-# You should see order-kafka and order-kafka-ui as "running" / "healthy"
-
-# 3. Open Kafka UI in your browser
-#    http://localhost:8090
-
-# 4. Start the Spring Boot app
 ./mvnw spring-boot:run
 ```
 
-On Windows (PowerShell / CMD):
-
-```bat
-docker compose up -d
-mvnw.cmd spring-boot:run
-```
+| Service   | URL / Port              |
+|-----------|-------------------------|
+| App API   | http://localhost:8080   |
+| Health    | http://localhost:8080/actuator/health |
+| Kafka     | `localhost:9092`        |
+| Kafka UI  | http://localhost:8090 (Docker only) |
 
 Optional: disable simulated downstream failures for a clean happy-path:
 
@@ -84,37 +124,7 @@ DOWNSTREAM_FAILURE_RATE=0 ./mvnw spring-boot:run
 $env:DOWNSTREAM_FAILURE_RATE=0; .\mvnw.cmd spring-boot:run
 ```
 
-| Service   | URL / Port              |
-|-----------|-------------------------|
-| App API   | http://localhost:8080   |
-| Health    | http://localhost:8080/actuator/health |
-| Kafka     | `localhost:9092`        |
-| Kafka UI  | http://localhost:8090   |
-
-### If Kafka UI (port 8090) is not running
-
-1. Confirm Docker Desktop is running (whale icon / `docker info` works).
-2. From the project root, start (or recreate) the stack:
-
-```bash
-docker compose down
-docker compose up -d
-docker compose ps
-docker compose logs kafka-ui
-```
-
-3. If port 8090 is already taken:
-
-```bash
-# macOS / Linux
-lsof -i :8090
-# Windows
-netstat -ano | findstr 8090
-```
-
-4. Open http://localhost:8090 only after `order-kafka-ui` shows as running.
-
-Stop infrastructure:
+Stop Docker infrastructure:
 
 ```bash
 docker compose down -v
