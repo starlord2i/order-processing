@@ -1,0 +1,31 @@
+{
+  "name": "Order Processing Service",
+  "user": "ubuntu",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "install": ".cursor/scripts/install.sh",
+  "start": ".cursor/scripts/start.sh",
+  "ports": [
+    {
+      "name": "Spring Boot API",
+      "port": 8080
+    },
+    {
+      "name": "Kafka UI",
+      "port": 8090
+    },
+    {
+      "name": "Kafka broker",
+      "port": 9092
+    }
+  ],
+  "terminals": [
+    {
+      "name": "spring-boot",
+      "command": "DOWNSTREAM_FAILURE_RATE=0 mvn -B spring-boot:run",
+      "description": "Order Processing Service (Spring Boot + Kafka)"
+    }
+  ]
+}
