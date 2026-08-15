@@ -1,0 +1,5 @@
+app:
+  downstream:
+    pricing-delay-ms: 50
+    inventory-delay-ms: 80
+    shipping-delay-ms: 40
