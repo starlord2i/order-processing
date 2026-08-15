@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.Map;
@@ -34,6 +35,13 @@ public class AggregationExceptionHandler {
             MethodArgumentNotValidException ex, HttpServletRequest request) {
         return ResponseEntity.badRequest()
                 .body(error(HttpStatus.BAD_REQUEST, "Validation failed", request.getRequestURI()));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleNotFound(
+            NoResourceFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(error(HttpStatus.NOT_FOUND, "No endpoint at " + request.getRequestURI(), request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)

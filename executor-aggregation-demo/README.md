@@ -12,14 +12,91 @@ Learn and debug how a bounded pool behaves in a microservice aggregator:
 4. Further submissions hit the rejection policy
 5. Graceful `shutdown()` + `awaitTermination()` on Spring context close
 
-## Run
+## Run on your laptop
 
+### What you need
+
+| Tool | Version | Notes |
+|------|---------|--------|
+| **JDK** | **17+** (21 recommended) | Only hard requirement |
+| **Maven** | optional | Project includes `./mvnw` (Maven Wrapper) |
+| IDE | Cursor / IntelliJ / VS Code | Optional; for debugging |
+
+No Docker, Kafka, or database required for this demo.
+
+### 1) Install JDK
+
+**macOS (Homebrew):**
 ```bash
-cd executor-aggregation-demo
-mvn spring-boot:run
+brew install openjdk@21
+echo 'export PATH="$(brew --prefix openjdk@21)/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+java -version
 ```
 
-App listens on **8081** (so it does not collide with order-processing on 8080).
+**Windows (winget):**
+```powershell
+winget install EclipseAdoptium.Temurin.21.JDK
+# Restart the terminal, then:
+java -version
+```
+
+**Ubuntu / Debian:**
+```bash
+sudo apt update
+sudo apt install -y openjdk-21-jdk
+java -version
+```
+
+**Any OS (SDKMAN):**
+```bash
+curl -s "https://get.sdkman.io" | bash
+source "$HOME/.sdkman/bin/sdkman-init.sh"
+sdk install java 21.0.2-tem
+java -version
+```
+
+### 2) Get the code
+
+```bash
+git clone https://github.com/starlord2i/order-processing.git
+cd order-processing
+git checkout cursor/executor-service-aggregation-b924
+cd executor-aggregation-demo
+```
+
+Or open the `executor-aggregation-demo` folder directly in Cursor if you already have the repo.
+
+### 3) Run
+
+```bash
+chmod +x mvnw          # macOS / Linux once
+./mvnw spring-boot:run
+```
+
+Windows:
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Open in a browser: **http://localhost:8081/**  
+API base: **http://localhost:8081/api/aggregate**
+
+### 4) Quick checks
+
+```bash
+curl -s http://localhost:8081/actuator/health
+curl -s -X POST http://localhost:8081/api/aggregate \
+  -H "Content-Type: application/json" \
+  -d "{\"productId\":\"SKU-42\"}"
+```
+
+### Run from Cursor / IntelliJ
+
+1. Open folder `executor-aggregation-demo` (or the repo root).
+2. Wait for JDK 17+ to be detected (set `JAVA_HOME` if needed).
+3. Run/Debug `com.example.executorlab.ExecutorAggregationApplication`.
+4. Set breakpoints on lines marked `BREAKPOINT #...`.
 
 ### Aggregate (happy path)
 
