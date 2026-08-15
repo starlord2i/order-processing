@@ -1,0 +1,27 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: jwt-auth-lab
+  datasource:
+    url: jdbc:h2:mem:jwtlab;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    open-in-view: false
+
+# Short access TTL so you can watch expiry; refresh lasts longer and is stored hashed in H2.
+jwt:
+  secret: "change-this-to-a-long-random-secret-at-least-256-bits-for-hs256!!"
+  access-token-ttl: 5m
+  refresh-token-ttl: 7d
+  issuer: jwt-auth-lab
