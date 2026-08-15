@@ -1,0 +1,35 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: executor-aggregation-demo
+
+# Deliberately small pool so queueing + rejection are easy to observe in the debugger.
+app:
+  executor:
+    core-pool-size: 2
+    max-pool-size: 3
+    queue-capacity: 2
+    keep-alive-seconds: 60
+    thread-name-prefix: downstream-pool-
+    # ABORT | CALLER_RUNS | DISCARD | DISCARD_OLDEST
+    rejection-policy: ABORT
+    shutdown-await-seconds: 10
+  downstream:
+    pricing-delay-ms: 800
+    inventory-delay-ms: 1000
+    shipping-delay-ms: 600
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    root: INFO
+    com.example.executorlab: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{40} - %msg%n"
