@@ -92,20 +92,27 @@ public class AuthService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unknown refresh token"));
 
         if (stored.isRevoked()) {
-            refreshTokens.findByUserAndRevokedFalse(stored.getUser()).forEach(RefreshToken::revoke);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token reuse detected; sessions revoked");
+            if ("ROTATED".equals(stored.getRevokedReason())) {
+                refreshTokens.findByUserAndRevokedFalse(stored.getUser())
+                        .forEach(token -> token.revoke("REUSE"));
+                throw new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Refresh token reuse detected; sessions revoked"
+                );
+            }
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token already revoked");
         }
         if (!stored.isUsable(Instant.now())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expired");
         }
 
-        stored.revoke();
+        stored.revoke("ROTATED");
         return issueTokens(stored.getUser());
     }
 
     @Transactional
     public void logout(String rawRefreshToken) {
-        refreshTokens.findByTokenHash(hash(rawRefreshToken)).ifPresent(RefreshToken::revoke);
+        refreshTokens.findByTokenHash(hash(rawRefreshToken)).ifPresent(token -> token.revoke("LOGOUT"));
     }
 
     private TokenResponse issueTokens(UserAccount user) {

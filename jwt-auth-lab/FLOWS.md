@@ -89,7 +89,9 @@ revoke this row
 issue new access + new refresh
 ```
 
-Logout only revokes the refresh row. The current access JWT still works until `exp` because the API does not keep a server-side session.
+Logout only revokes that refresh row (`revokedReason=LOGOUT`). Presenting it again returns 401 without wiping other sessions.
+
+Reuse of a **rotated** refresh token (`revokedReason=ROTATED`) is treated as theft: every remaining live refresh token for that user is revoked.
 
 ## 5. Classes to read in order
 

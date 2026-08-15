@@ -38,7 +38,8 @@ class JwtAuthFlowTest {
     @Test
     void meWithoutTokenIsUnauthorized() throws Exception {
         mockMvc.perform(get("/api/me"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("unauthorized"));
     }
 
     @Test
@@ -127,7 +128,8 @@ class JwtAuthFlowTest {
         mockMvc.perform(post("/api/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"refreshToken\":\"" + refresh + "\"}"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Refresh token already revoked"));
     }
 
     @Test

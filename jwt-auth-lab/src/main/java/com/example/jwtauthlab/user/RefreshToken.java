@@ -37,6 +37,13 @@ public class RefreshToken {
     @Column(nullable = false)
     private boolean revoked;
 
+    /**
+     * Why this row was revoked: ROTATED (replaced by a newer refresh token) or LOGOUT.
+     * Reuse detection only applies to ROTATED tokens.
+     */
+    @Column(length = 16)
+    private String revokedReason;
+
     protected RefreshToken() {
     }
 
@@ -63,8 +70,13 @@ public class RefreshToken {
         return revoked;
     }
 
-    public void revoke() {
+    public String getRevokedReason() {
+        return revokedReason;
+    }
+
+    public void revoke(String reason) {
         this.revoked = true;
+        this.revokedReason = reason;
     }
 
     public boolean isUsable(Instant now) {
