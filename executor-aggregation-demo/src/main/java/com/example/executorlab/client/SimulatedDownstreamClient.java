@@ -21,18 +21,19 @@ public class SimulatedDownstreamClient {
     }
 
     public DownstreamPayload fetchPricing(String productId) {
+        int bucket = Math.floorMod(productId.hashCode(), 50);
         return invoke("pricing-service", productId, latency.getPricingDelayMs(),
-                "price=" + (19.99 + productId.hashCode() % 50));
+                "price=" + (19.99 + bucket));
     }
 
     public DownstreamPayload fetchInventory(String productId) {
         return invoke("inventory-service", productId, latency.getInventoryDelayMs(),
-                "stock=" + Math.abs(productId.hashCode() % 100));
+                "stock=" + Math.floorMod(productId.hashCode(), 100));
     }
 
     public DownstreamPayload fetchShipping(String productId) {
         return invoke("shipping-service", productId, latency.getShippingDelayMs(),
-                "etaDays=" + (1 + Math.abs(productId.hashCode() % 5)));
+                "etaDays=" + (1 + Math.floorMod(productId.hashCode(), 5)));
     }
 
     private DownstreamPayload invoke(String service, String productId, long delayMs, String detail) {
