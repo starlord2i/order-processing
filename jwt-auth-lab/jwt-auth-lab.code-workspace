@@ -1,0 +1,11 @@
+{
+  "folders": [
+    {
+      "name": "jwt-auth-lab",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "java.configuration.updateBuildConfiguration": "automatic"
+  }
+}

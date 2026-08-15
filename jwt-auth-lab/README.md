@@ -4,6 +4,35 @@ Standalone Spring Boot 3 lab for learning **how login issues a JWT** and **how A
 
 This folder is a complete Maven project. It does not depend on the order-processing service. Extract it to its own GitHub repository when you are ready (steps at the bottom).
 
+## On your laptop (Cursor)
+
+This cloud agent cannot write to your disk. Pull the branch, then open **this folder** in Cursor.
+
+```bash
+# if you do not have the repo yet
+git clone https://github.com/starlord2i/order-processing.git
+cd order-processing
+
+git fetch origin cursor/jwt-auth-lab-1714
+git checkout cursor/jwt-auth-lab-1714
+```
+
+In Cursor: **File → Open Folder** → select `jwt-auth-lab`  
+(or **File → Open Workspace from File** → `jwt-auth-lab/jwt-auth-lab.code-workspace`).
+
+Needs **JDK 17+**. Maven is optional; the wrapper is included.
+
+```bash
+cd jwt-auth-lab
+./mvnw test
+./mvnw spring-boot:run
+```
+
+Windows: `mvnw.cmd spring-boot:run`
+
+Then open http://localhost:8081/  
+Run and debug: Run and Debug → **JWT Auth Lab** (Java extension pack).
+
 ## What you will see
 
 | Flow | What happens |
