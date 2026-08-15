@@ -2,6 +2,8 @@
 
 Production-oriented Spring Boot 3.x backend for resilient order intake, built with Java 17, Resilience4j, and Apache Kafka.
 
+A separate learning app for JWT login and API security lives in [`jwt-auth-lab/`](jwt-auth-lab/README.md) (its own Maven project; extract it to another GitHub repo using the steps in that README).
+
 ## Architecture
 
 ```

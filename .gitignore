@@ -27,6 +27,8 @@ target/
 
 ### VS Code ###
 .vscode/
+!jwt-auth-lab/.vscode/
+!jwt-auth-lab/.vscode/**
 
 ### OS ###
 .DS_Store
