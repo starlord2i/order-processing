@@ -25,6 +25,55 @@ LAB_DELAY_MS=400 mvn -f concurrency-lab/pom.xml spring-boot:run
 
 Watch the log column `[thread]`. HTTP work is `http-nio-8081-exec-*`. Pools are `fixed-*`, `async-*`, `cf-*`, `tiny-worker`.
 
+## Debug in the IDE
+
+Open **this folder** (`concurrency-lab/`) as the project, not the parent `order-processing` repo. The parent POM is a different Spring Boot app; the Java language server will bind to the wrong `main` if you debug from there.
+
+`LAB_DELAY_MS=400` is set in the run configs so you have time to step.
+
+Good first breakpoints:
+
+| File | Why |
+|---|---|
+| `async/AsyncMailService.java` (`sendAndReport`) | Land on an `async-*` worker, not the HTTP thread |
+| `async/AsyncSelfInvocationTrap.java` (`taggedThread`) | Compare `this.` (HTTP thread) vs proxy (`async-*`) |
+| `completable/CompletableFutureLab.java` (`payment` / `parallel`) | See `cf-*` threads and `thenCombine` |
+| `executor/ExecutorServiceLab.java` (`submitAndGet`) | `Future.get()` blocks the caller |
+
+In the debugger Threads view, switch from `http-nio-8081-exec-*` to `async-*` / `cf-*` / `fixed-*`. Stepping over `join()` on the HTTP thread does **not** step into the worker — put the breakpoint *inside* the `@Async` / `supplyAsync` body.
+
+### Cursor / VS Code
+
+1. Install the **Extension Pack for Java** (`vscjava.vscode-java-pack`) when prompted.
+2. **File → Open Folder** → `concurrency-lab` (or open `concurrency-lab.code-workspace` from the parent repo).
+3. Wait until Java Projects shows Maven project `concurrency-lab`.
+4. Set breakpoints, then Run and Debug → **Debug Concurrency Lab** (F5).
+5. Call `http://localhost:8081/lab/async/future?orderId=ORD-1` (or another `/lab/...` URL). Execution stops on the worker thread.
+
+To debug a test: open e.g. `CompletableFutureLabTest.java` → gutter **Debug Test**.
+
+Attach to a Maven process instead:
+
+```bash
+cd concurrency-lab
+mvn -Pdebug spring-boot:run
+```
+
+Then Run and Debug → **Attach Concurrency Lab (port 5005)**.
+
+### IntelliJ IDEA
+
+1. **File → Open** → select `concurrency-lab/pom.xml` → **Open as Project**.
+2. Trust the project, wait for Maven import.
+3. Use the shared run config **ConcurrencyLabApplication** (Debug, not Run), or right-click `ConcurrencyLabApplication.java` → **Debug**.
+4. Hit a `/lab` endpoint while paused on a breakpoint.
+
+JUnit: open a `*Test` class → **Debug 'ClassName'**.
+
+### If the debugger never hits `@Async`
+
+The call is going through `this` (no Spring proxy) or you attached to order-processing on port 8080. Confirm the console shows `concurrency-lab` and port **8081**, and that the call is from `LabController` into `AsyncMailService`, not `AsyncSelfInvocationTrap.brokenSelfInvoke()`.
+
 ## Mental model
 
 ```

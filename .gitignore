@@ -27,6 +27,8 @@ target/
 
 ### VS Code ###
 .vscode/
+!concurrency-lab/.vscode/
+!concurrency-lab/.vscode/**
 
 ### OS ###
 .DS_Store
