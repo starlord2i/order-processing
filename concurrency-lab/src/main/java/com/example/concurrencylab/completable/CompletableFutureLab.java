@@ -89,14 +89,18 @@ public class CompletableFutureLab {
     }
 
     /**
-     * {@code thenApply} continues on the thread that completed the previous stage.
-     * {@code thenApplyAsync(..., executor)} submits the function to that executor.
+     * {@code thenApply} continues on the thread that completed the previous stage
+     * <em>if that stage is still running when you attach the callback</em>.
+     * If the future is already complete, {@code thenApply} runs on the caller thread.
+     * {@code thenApplyAsync(..., executor)} always submits to that executor.
      */
     public ThreadHopResult threadHops() {
         List<String> hops = new ArrayList<>();
         hops.add("caller=" + Thread.currentThread().getName());
 
         String last = CompletableFuture.supplyAsync(() -> {
+                    // Keep this stage in-flight so thenApply attaches before completion.
+                    work.block("thread-hop-supply");
                     hops.add("supplyAsync=" + Thread.currentThread().getName());
                     return "ok";
                 }, completableExecutor)

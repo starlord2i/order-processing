@@ -111,7 +111,7 @@ Important operators:
 | Operator | Role |
 |---|---|
 | `supplyAsync(supplier, executor)` | Start async work on **your** pool |
-| `thenApply` | Map `T → U` (same thread that completed the previous stage, if it is not already done) |
+| `thenApply` | Map `T → U`. Runs on the completing thread, **or on the caller** if the future is already done |
 | `thenApplyAsync(..., executor)` | Map, but hop onto that executor |
 | `thenCompose` | FlatMap: `T → CompletableFuture<U>` (dependent async call) |
 | `thenCombine` | Wait for two independent futures, then combine values |

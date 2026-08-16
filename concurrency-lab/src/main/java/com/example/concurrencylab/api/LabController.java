@@ -218,7 +218,7 @@ public class LabController {
                 start,
                 result,
                 List.of(),
-                "thenApply usually stays on the completing thread. thenApplyAsync(executor) hops onto that pool.");
+                "thenApply runs on the completing thread if the previous stage is still in flight; if it already finished, thenApply runs on the caller. thenApplyAsync(executor) always hops.");
     }
 
     @GetMapping("/cf/all-of")
