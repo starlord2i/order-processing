@@ -1,0 +1,7 @@
+lab:
+  delay-ms: 80
+  startup-walkthrough: false
+
+logging:
+  level:
+    com.example.concurrencylab: INFO

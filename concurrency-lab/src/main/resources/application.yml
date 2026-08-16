@@ -1,0 +1,18 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: concurrency-lab
+
+lab:
+  # Simulated I/O delay used by payment / inventory / fraud / mail demos
+  delay-ms: ${LAB_DELAY_MS:200}
+  startup-walkthrough: ${LAB_WALKTHROUGH:false}
+
+logging:
+  level:
+    root: INFO
+    com.example.concurrencylab: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

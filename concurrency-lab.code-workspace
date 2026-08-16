@@ -1,0 +1,38 @@
+{
+  "folders": [
+    {
+      "name": "concurrency-lab",
+      "path": "concurrency-lab"
+    }
+  ],
+  "settings": {
+    "java.configuration.updateBuildConfiguration": "automatic"
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "type": "java",
+        "name": "Debug Concurrency Lab",
+        "request": "launch",
+        "mainClass": "com.example.concurrencylab.ConcurrencyLabApplication",
+        "projectName": "concurrency-lab",
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "LAB_DELAY_MS": "400"
+        },
+        "vmArgs": "-Dlab.startup-walkthrough=true"
+      },
+      {
+        "type": "java",
+        "name": "Attach Concurrency Lab (port 5005)",
+        "request": "attach",
+        "hostName": "localhost",
+        "port": 5005
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": ["vscjava.vscode-java-pack"]
+  }
+}
